@@ -63,6 +63,8 @@ progress::-webkit-progress-bar{background:#efeee6}progress::-webkit-progress-val
 canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:crosshair;touch-action:none}
 .guide-letter{position:relative;top:var(--guide-offset,0px);white-space:nowrap}
 .guide-baseline{display:inline-block;width:0;height:0;vertical-align:baseline}
+.guide.is-hidden{visibility:hidden}
+.trace-stats{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 13px;padding:10px 12px;border-radius:10px;background:#edf3d4;color:var(--green);font-size:13px}
 .pad-tools{margin:12px 0;justify-content:flex-start}
 .pad-tools label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-right:auto}
 .pad-tools input{accent-color:var(--green);width:17px;height:17px}
@@ -107,12 +109,19 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:cro
       <div class="card-head"><div><p id="step" class="eyebrow"></p><h2 id="writing-title"></h2></div>
       <div class="audio-controls"><button class="control" id="listen">♪&nbsp; Hear letter</button><button class="control" id="listen-example">Hear example</button></div></div>
       <p class="pronunciation" id="pronunciation"></p>
-      <p class="hint">Trace with a finger, stylus or mouse. Then hide the guide and try from memory.</p>
+      <p class="hint">Trace with a finger, stylus or mouse. Tap Score trace when your letter is finished. You can also hide the guide and try from memory.</p>
       <div class="pad"><div class="guide kn" id="guide" lang="kn" aria-hidden="true"><span class="guide-letter"><span id="guide-glyph"></span><span class="guide-baseline" id="guide-baseline"></span></span></div><canvas id="pad" aria-label="Freehand writing pad">Your browser needs canvas support for drawing.</canvas></div>
       <div class="pad-tools">
         <label><input type="checkbox" id="show-guide" checked> Show guide</label>
         <button class="control" id="undo" disabled>↶&nbsp; Undo</button>
         <button class="control" id="clear" disabled>Clear</button>
+        <button class="control primary" id="score-trace" disabled>Score trace</button>
+      </div>
+      <div class="trace-stats" role="status" aria-atomic="true">
+        <strong id="attempts-left"></strong>
+        <span id="last-trace"></span>
+        <span id="letter-average"></span>
+        <span id="overall-average"></span>
       </div>
       <div class="bottom">
         <div><button class="control" id="prev">← Previous</button><button class="control" id="next">Next →</button></div>
@@ -154,6 +163,18 @@ const canvas = get("pad");
 const ctx = canvas.getContext("2d");
 const drawings = letters.map(() => []);
 const storageKey = "akshara-club-practiced";
+const traceStorageKey = "akshara-club-trace-scores";
+const attemptLimit = 10;
+let fontReady = false;
+let traceScores = letters.map(() => []);
+try {
+  const saved = JSON.parse(localStorage.getItem(traceStorageKey));
+  if (Array.isArray(saved)) {
+    traceScores = letters.map((_, i) => Array.isArray(saved[i])
+      ? saved[i].filter(score => Number.isInteger(score) && score >= 0 && score <= 10).slice(0, attemptLimit)
+      : []);
+  }
+} catch {}
 let practiced = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -186,9 +207,21 @@ function updateProgress() {
   updateTools();
 }
 
+function updateTraceStats() {
+  const scores = traceScores[selected];
+  const allScores = traceScores.flat();
+  const average = values => (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1);
+  get("attempts-left").textContent = (attemptLimit - scores.length) + " of " + attemptLimit + " attempts left";
+  get("last-trace").textContent = scores.length ? "Last score " + scores.at(-1) + "/10" : "";
+  get("letter-average").textContent = scores.length ? "Letter average " + average(scores) + "/10" : "";
+  get("overall-average").textContent = allScores.length ? "Overall average " + average(allScores) + "/10" : "";
+}
+
 function updateTools() {
   const hasInk = drawings[selected].length > 0;
   get("undo").disabled = get("clear").disabled = !hasInk;
+  get("score-trace").disabled = !fontReady || !hasInk || activePointer !== null
+    || traceScores[selected].length >= attemptLimit;
   get("done").disabled = !hasInk || practiced.has(selected);
   get("done").textContent = practiced.has(selected) ? "✓ Practiced" : "✓ Mark practiced";
 }
@@ -215,6 +248,7 @@ function select(i) {
   get("prev").disabled = i === 0;
   get("next").disabled = i === letters.length - 1;
   get("writing-status").textContent = "";
+  updateTraceStats();
   tiles.forEach((tile, index) => tile.setAttribute("aria-pressed", index === i));
   updateTools();
   redraw();
@@ -222,7 +256,7 @@ function select(i) {
 get("prev").onclick = () => select(selected - 1);
 get("next").onclick = () => select(selected + 1);
 get("show-guide").onchange = event => {
-  get("guide").hidden = !event.target.checked;
+  get("guide").classList.toggle("is-hidden", !event.target.checked);
   centerGuide();
 };
 
@@ -263,11 +297,15 @@ function speakKannada(text) {
 }
 get("listen").onclick = () => speakKannada(letters[selected][0]);
 get("listen-example").onclick = () => speakKannada(letters[selected][2]);
-get("done").onclick = () => {
+function markPracticed() {
   practiced.add(selected);
   try { localStorage.setItem(storageKey, JSON.stringify([...practiced])); } catch {}
-  get("writing-status").textContent = practiced.size === letters.length ? "You practiced every letter!" : "Nice work! Try the next letter.";
   updateProgress();
+}
+
+get("done").onclick = () => {
+  markPracticed();
+  get("writing-status").textContent = practiced.size === letters.length ? "You practiced every letter!" : "Nice work! Try the next letter.";
 };
 
 function redraw() {
@@ -283,21 +321,83 @@ function redraw() {
   ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
   ctx.clearRect(0, 0, width, height);
   ctx.strokeStyle = ctx.fillStyle = "#215744";
-  ctx.lineWidth = 6;
-  ctx.lineJoin = ctx.lineCap = "round";
+  drawStrokes(ctx, width, height, 6);
+}
+
+function drawStrokes(pen, width, height, lineWidth) {
+  pen.lineWidth = lineWidth;
+  pen.lineJoin = pen.lineCap = "round";
   for (const stroke of drawings[selected]) {
     const [first, ...rest] = stroke;
-    ctx.beginPath();
+    pen.beginPath();
     if (!rest.length) {
-      ctx.arc(first.x * width, first.y * height, 3, 0, 2 * Math.PI);
-      ctx.fill();
+      pen.arc(first.x * width, first.y * height, lineWidth / 2, 0, 2 * Math.PI);
+      pen.fill();
       continue;
     }
-    ctx.moveTo(first.x * width, first.y * height);
-    for (const point of rest) ctx.lineTo(point.x * width, point.y * height);
-    ctx.stroke();
+    pen.moveTo(first.x * width, first.y * height);
+    for (const point of rest) pen.lineTo(point.x * width, point.y * height);
+    pen.stroke();
   }
 }
+function traceAccuracy() {
+  const pad = canvas.getBoundingClientRect();
+  const width = Math.round(pad.width);
+  const height = Math.round(pad.height);
+  const glyph = get("guide-glyph");
+  const style = getComputedStyle(glyph);
+  const x = glyph.getBoundingClientRect().left - pad.left;
+  const y = get("guide-baseline").getBoundingClientRect().top - pad.top;
+  const tolerance = parseFloat(style.fontSize) * 0.028;
+  const mask = document.createElement("canvas");
+  mask.width = width;
+  mask.height = height;
+  const pen = mask.getContext("2d", {willReadFrequently: true});
+  pen.font = style.fontSize + " " + style.fontFamily;
+  pen.lineJoin = "round";
+  const pixels = () => pen.getImageData(0, 0, width, height).data;
+  const clearMask = () => pen.clearRect(0, 0, width, height);
+
+  pen.fillText(glyph.textContent, x, y);
+  const guideInk = pixels();
+  pen.lineWidth = tolerance * 2;
+  pen.strokeText(glyph.textContent, x, y);
+  const nearGuide = pixels();
+  clearMask();
+  drawStrokes(pen, pad.width, pad.height, 6);
+  const traceInk = pixels();
+  clearMask();
+  drawStrokes(pen, pad.width, pad.height, 6 + tolerance * 2);
+  const nearTrace = pixels();
+
+  // Balance how much of the guide was traced against how much ink stayed near it.
+  let guideTotal = 0, guideCovered = 0, traceTotal = 0, traceOnTarget = 0;
+  for (let i = 3; i < guideInk.length; i += 4) {
+    if (guideInk[i] >= 128) {
+      guideTotal++;
+      if (nearTrace[i] >= 128) guideCovered++;
+    }
+    if (traceInk[i] >= 128) {
+      traceTotal++;
+      if (nearGuide[i] >= 128) traceOnTarget++;
+    }
+  }
+  const coverage = guideCovered / (guideTotal || 1);
+  const precision = traceOnTarget / (traceTotal || 1);
+  return Math.round(10 * 2 * coverage * precision / (coverage + precision || 1));
+}
+
+get("score-trace").onclick = () => {
+  if (get("score-trace").disabled) return;
+  centerGuide();
+  traceScores[selected].push(traceAccuracy());
+  try { localStorage.setItem(traceStorageKey, JSON.stringify(traceScores)); } catch {}
+  drawings[selected] = [];
+  redraw();
+  markPracticed();
+  updateTraceStats();
+};
+
 function point(event) {
   const box = canvas.getBoundingClientRect();
   return {x:(event.clientX - box.left) / box.width, y:(event.clientY - box.top) / box.height};
@@ -306,6 +406,7 @@ function stopDrawing() {
   const pointer = activePointer;
   activePointer = activeStroke = null;
   if (pointer !== null && canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer);
+  if (pointer !== null) updateTools();
 }
 canvas.onpointerdown = event => {
   if (activePointer !== null || event.button !== 0) return;
@@ -340,7 +441,11 @@ new ResizeObserver(() => {
   redraw();
   centerGuide();
 }).observe(canvas);
-document.fonts.ready.then(centerGuide);
+document.fonts.ready.then(() => {
+  fontReady = true;
+  centerGuide();
+  updateTools();
+});
 
 let questions = [];
 let question = 0;
