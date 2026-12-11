@@ -42,8 +42,8 @@ h2{font-size:22px;letter-spacing:-.045em;margin-bottom:6px}
 .audio-controls{display:flex;flex-wrap:wrap;gap:7px}
 .hint{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}
 .letters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.letter{display:grid;place-content:center;gap:3px;position:relative;min-height:74px;border:1px solid #e8e5d9;border-radius:12px;background:#f8f6ef;padding:5px;line-height:1}
-.letter .kn{font-size:36px;line-height:1.14}
+.letter{display:grid;place-content:center;gap:3px;position:relative;min-height:85px;border:1px solid #e8e5d9;border-radius:12px;background:#f8f6ef;padding:5px;line-height:1}
+.letter .kn{font-size:46.8px;line-height:1.14}
 .letter small{font-size:11px;font-weight:700;color:var(--muted)}
 .letter[aria-pressed=true]{background:#eaf3b7;border-color:#6b8654;color:#264b36}
 .letter.done::after{content:"✓";position:absolute;right:4px;top:4px;color:var(--green);font-size:11px}
@@ -57,9 +57,9 @@ progress::-webkit-progress-bar{background:#efeee6}progress::-webkit-progress-val
 .card-head .eyebrow{margin-bottom:4px}
 .control{background:var(--white);border:1px solid var(--line);border-radius:11px;padding:8px 12px;font-size:13px;font-weight:750;min-height:38px}
 .primary{background:var(--green);color:white;border-color:var(--green)}
-.pad{height:clamp(220px,32vw,300px);position:relative;background-color:#f8fbf5;background-image:radial-gradient(#d8e3d5 1px,transparent 1px);background-size:16px 16px;border:1px solid #d8e3d5;border-radius:15px;overflow:hidden;isolation:isolate}
+.pad{height:clamp(270px,40vw,380px);position:relative;background-color:#f8fbf5;background-image:radial-gradient(#d8e3d5 1px,transparent 1px);background-size:16px 16px;border:1px solid #d8e3d5;border-radius:15px;overflow:hidden;isolation:isolate}
 .pad::after{content:"";position:absolute;top:50%;left:0;right:0;border-top:1px dashed #bdcfbf;z-index:-1}
-.guide{position:absolute;inset:0;display:grid;place-items:center;color:#a4b8a8;font-size:clamp(158px,27vw,229px);line-height:1;pointer-events:none}
+.guide{position:absolute;inset:0;display:grid;place-items:center;color:#a4b8a8;font-size:clamp(205.4px,35.1vw,297.7px);line-height:1;pointer-events:none}
 canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:crosshair;touch-action:none}
 .pad-tools{margin:12px 0;justify-content:flex-start}
 .pad-tools label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-right:auto}
@@ -71,11 +71,11 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:cro
 .quiz h2{font-size:32px}
 .prompt{margin:16px 0;background:#edf3d4;padding:18px;border-radius:16px;font-size:34px;font-weight:800;color:var(--green);min-height:82px}
 .options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
-.choice{min-height:96px;font-size:50px;border:1px solid var(--line);border-radius:13px;background:#f8f6ef}
+.choice{min-height:112px;font-size:65px;border:1px solid var(--line);border-radius:13px;background:#f8f6ef}
 .choice.correct{background:#dfefae;border-color:#6c8959}.choice.wrong{background:#fce1d5;border-color:#b77359}
 .feedback{min-height:26px;font-weight:700;color:var(--green)}
 @media(max-width:730px){.workspace{grid-template-columns:1fr}.workspace aside{order:2}.letters{grid-template-columns:repeat(5,minmax(0,1fr))}.hero-art span{width:55px;height:63px;font-size:34px;border-radius:12px}.hero-art i{display:none}.hero{padding:23px}.top,main{width:calc(100% - 28px)}}
-@media(max-width:450px){.hero-art span:nth-child(2){display:none}.hero-art{padding:0}.brand{font-size:18px}.logo{width:33px;height:33px;font-size:20px}.top{min-height:62px}.hero{margin-top:15px}.panel{padding:14px}nav button{padding:8px;font-size:12px}.bottom{gap:8px}.letter .kn{font-size:32px}.choice{font-size:43px;min-height:82px}.control{padding-inline:9px}}
+@media(max-width:450px){.hero-art span:nth-child(2){display:none}.hero-art{padding:0}.brand{font-size:18px}.logo{width:33px;height:33px;font-size:20px}.top{min-height:62px}.hero{margin-top:15px}.panel{padding:14px}nav button{padding:8px;font-size:12px}.bottom{gap:8px}.letters{grid-template-columns:repeat(4,minmax(0,1fr))}.letter{padding-inline:2px}.letter .kn{font-size:41.6px}.options{grid-template-columns:repeat(2,minmax(0,1fr))}.choice{font-size:55.9px;min-height:96px}.control{padding-inline:9px}}
 </style>
 </head>
 <body>
