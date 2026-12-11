@@ -37,10 +37,13 @@ h1{font-size:clamp(34px,5.9vw,61px);line-height:1.04;letter-spacing:-.073em;marg
 .workspace{display:grid;grid-template-columns:285px minmax(0,1fr);gap:22px;align-items:start}
 .panel{background:var(--white);border:1px solid var(--line);border-radius:21px;padding:21px}
 h2{font-size:22px;letter-spacing:-.045em;margin-bottom:6px}
+.pronunciation{margin:0 0 10px;font-size:15px;line-height:1.5;color:var(--green)}
+.pronunciation .kn{font-size:23px;vertical-align:middle;margin-right:5px}
+.audio-controls{display:flex;flex-wrap:wrap;gap:7px}
 .hint{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}
 .letters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.letter{display:grid;place-content:center;gap:3px;position:relative;min-height:63px;border:1px solid #e8e5d9;border-radius:12px;background:#f8f6ef;padding:5px;line-height:1}
-.letter .kn{font-size:27px;line-height:1.05}
+.letter{display:grid;place-content:center;gap:3px;position:relative;min-height:74px;border:1px solid #e8e5d9;border-radius:12px;background:#f8f6ef;padding:5px;line-height:1}
+.letter .kn{font-size:36px;line-height:1.14}
 .letter small{font-size:11px;font-weight:700;color:var(--muted)}
 .letter[aria-pressed=true]{background:#eaf3b7;border-color:#6b8654;color:#264b36}
 .letter.done::after{content:"✓";position:absolute;right:4px;top:4px;color:var(--green);font-size:11px}
@@ -56,7 +59,7 @@ progress::-webkit-progress-bar{background:#efeee6}progress::-webkit-progress-val
 .primary{background:var(--green);color:white;border-color:var(--green)}
 .pad{height:clamp(220px,32vw,300px);position:relative;background-color:#f8fbf5;background-image:radial-gradient(#d8e3d5 1px,transparent 1px);background-size:16px 16px;border:1px solid #d8e3d5;border-radius:15px;overflow:hidden;isolation:isolate}
 .pad::after{content:"";position:absolute;top:50%;left:0;right:0;border-top:1px dashed #bdcfbf;z-index:-1}
-.guide{position:absolute;inset:0;display:grid;place-items:center;color:#a4b8a8;font-size:clamp(128px,23vw,203px);line-height:1;pointer-events:none}
+.guide{position:absolute;inset:0;display:grid;place-items:center;color:#a4b8a8;font-size:clamp(158px,27vw,229px);line-height:1;pointer-events:none}
 canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:crosshair;touch-action:none}
 .pad-tools{margin:12px 0;justify-content:flex-start}
 .pad-tools label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-right:auto}
@@ -68,11 +71,11 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:cro
 .quiz h2{font-size:32px}
 .prompt{margin:16px 0;background:#edf3d4;padding:18px;border-radius:16px;font-size:34px;font-weight:800;color:var(--green);min-height:82px}
 .options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
-.choice{min-height:80px;font-size:38px;border:1px solid var(--line);border-radius:13px;background:#f8f6ef}
+.choice{min-height:96px;font-size:50px;border:1px solid var(--line);border-radius:13px;background:#f8f6ef}
 .choice.correct{background:#dfefae;border-color:#6c8959}.choice.wrong{background:#fce1d5;border-color:#b77359}
 .feedback{min-height:26px;font-weight:700;color:var(--green)}
 @media(max-width:730px){.workspace{grid-template-columns:1fr}.workspace aside{order:2}.letters{grid-template-columns:repeat(5,minmax(0,1fr))}.hero-art span{width:55px;height:63px;font-size:34px;border-radius:12px}.hero-art i{display:none}.hero{padding:23px}.top,main{width:calc(100% - 28px)}}
-@media(max-width:450px){.hero-art span:nth-child(2){display:none}.hero-art{padding:0}.brand{font-size:18px}.logo{width:33px;height:33px;font-size:20px}.top{min-height:62px}.hero{margin-top:15px}.panel{padding:14px}nav button{padding:8px;font-size:12px}.bottom{gap:8px}.control{padding-inline:9px}}
+@media(max-width:450px){.hero-art span:nth-child(2){display:none}.hero-art{padding:0}.brand{font-size:18px}.logo{width:33px;height:33px;font-size:20px}.top{min-height:62px}.hero{margin-top:15px}.panel{padding:14px}nav button{padding:8px;font-size:12px}.bottom{gap:8px}.letter .kn{font-size:32px}.choice{font-size:43px;min-height:82px}.control{padding-inline:9px}}
 </style>
 </head>
 <body>
@@ -100,7 +103,8 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:cro
     </aside>
     <section class="panel" aria-labelledby="writing-title">
       <div class="card-head"><div><p id="step" class="eyebrow"></p><h2 id="writing-title"></h2></div>
-      <button class="control" id="listen">♪&nbsp; Hear letter</button></div>
+      <div class="audio-controls"><button class="control" id="listen">♪&nbsp; Hear letter</button><button class="control" id="listen-example">Hear example</button></div></div>
+      <p class="pronunciation" id="pronunciation"></p>
       <p class="hint">Trace with a finger, stylus or mouse. Then hide the guide and try from memory.</p>
       <div class="pad"><div class="guide kn" id="guide" lang="kn" aria-hidden="true"></div><canvas id="pad" aria-label="Freehand writing pad">Your browser needs canvas support for drawing.</canvas></div>
       <div class="pad-tools">
@@ -118,7 +122,7 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:cro
   <section id="quiz" class="panel quiz" aria-labelledby="quiz-title" hidden>
     <p class="eyebrow" id="round"></p>
     <h2 id="quiz-title">Find the matching letter</h2>
-    <p class="hint" id="quiz-hint">Look at the sound and tap its Kannada letter.</p>
+    <p class="hint" id="quiz-hint">Read the sound label and tap its Kannada letter. A bar above a vowel means a longer sound.</p>
     <div class="prompt" id="prompt"></div>
     <div class="options" id="options"></div>
     <p class="feedback" role="status" id="feedback"></p>
@@ -127,9 +131,21 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:cro
 </main>
 <script>
 const letters = [
-  ["ಅ","A"], ["ಆ","Aa"], ["ಇ","I"], ["ಈ","Ee"], ["ಉ","U"],
-  ["ಊ","Oo"], ["ಋ","Ru"], ["ಎ","E"], ["ಏ","Ae"], ["ಐ","Ai"],
-  ["ಒ","O"], ["ಓ","Ō (long O)"], ["ಔ","Au"], ["ಅಂ","Am"], ["ಅಃ","Aha"]
+  ["ಅ", "a", "ಅಮ್ಮ", "mother", "short a"],
+  ["ಆ", "ā", "ಆನೆ", "elephant", "long a"],
+  ["ಇ", "i", "ಇರುವೆ", "ant", "short i"],
+  ["ಈ", "ī", "ಈಜು", "swim", "long i"],
+  ["ಉ", "u", "ಉಡುಪು", "clothes", "short u"],
+  ["ಊ", "ū", "ಊಟ", "meal", "long u"],
+  ["ಋ", "ṛ", "ಋಷಿ", "sage", "often taught as ru"],
+  ["ಎ", "e", "ಎಲೆ", "leaf", "short e"],
+  ["ಏ", "ē", "ಏಣಿ", "ladder", "long e"],
+  ["ಐ", "ai", "ಐದು", "five", "a and i together"],
+  ["ಒ", "o", "ಒಂಟೆ", "camel", "short o"],
+  ["ಓ", "ō", "ಓಟ", "a run", "long o"],
+  ["ಔ", "au", "ಔಷಧ", "medicine", "a and u together"],
+  ["ಅಂ", "aṃ", "ಅಂಕ", "mark or digit", "a with a nasal sound (anusvāra)"],
+  ["ಅಃ", "aḥ", "", "", "a with a breathy h (visarga), often taught as aha"]
 ];
 const get = id => document.getElementById(id);
 const canvas = get("pad");
@@ -151,7 +167,7 @@ const tiles = letters.map(([glyph, sound], i) => {
   tile.className = "letter";
   tile.innerHTML = '<span class="kn" lang="kn"></span><small></small>';
   tile.firstChild.textContent = glyph;
-  tile.lastChild.textContent = i === 11 ? "Ō" : sound;
+  tile.lastChild.textContent = sound;
   tile.setAttribute("aria-label", glyph + ", " + sound);
   tile.onclick = () => select(i);
   get("letters").append(tile);
@@ -163,7 +179,7 @@ function updateProgress() {
   get("progress").value = practiced.size;
   tiles.forEach((tile, i) => {
     tile.classList.toggle("done", practiced.has(i));
-    tile.setAttribute("aria-label", letters[i].join(", ") + (practiced.has(i) ? ", practiced" : ""));
+    tile.setAttribute("aria-label", letters[i].slice(0, 2).join(", ") + (practiced.has(i) ? ", practiced" : ""));
   });
   updateTools();
 }
@@ -179,10 +195,20 @@ function select(i) {
   stopDrawing();
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   selected = i;
-  const [glyph, sound] = letters[i];
+  const [glyph, sound, example, meaning, cue] = letters[i];
   get("guide").textContent = glyph;
   get("step").textContent = "Letter " + (i + 1) + " of " + letters.length;
   get("writing-title").textContent = "Write " + sound;
+  const pronunciation = get("pronunciation");
+  pronunciation.textContent = cue;
+  get("listen-example").hidden = !example;
+  if (example) {
+    const word = document.createElement("span");
+    word.className = "kn";
+    word.lang = "kn";
+    word.textContent = example;
+    pronunciation.append(" · ", word, "(" + meaning + ")");
+  }
   get("prev").disabled = i === 0;
   get("next").disabled = i === letters.length - 1;
   get("writing-status").textContent = "";
@@ -193,18 +219,20 @@ function select(i) {
 get("prev").onclick = () => select(selected - 1);
 get("next").onclick = () => select(selected + 1);
 get("show-guide").onchange = event => { get("guide").hidden = !event.target.checked; };
-get("listen").onclick = () => {
+function speakKannada(text) {
   const synth = window.speechSynthesis;
-  const voice = synth?.getVoices().find(item => /^kn(?:[-_]|$)/i.test(item.lang));
+  const voices = synth?.getVoices() ?? [];
+  const voice = voices.find(item => /^kn[-_]in$/i.test(item.lang))
+    ?? voices.find(item => /^kn(?:[-_]|$)/i.test(item.lang));
   if (!voice) {
     get("writing-status").textContent = "A Kannada voice is unavailable on this device.";
     return;
   }
   synth.cancel();
-  const speech = new SpeechSynthesisUtterance(letters[selected][0]);
-  speech.lang = "kn-IN";
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = voice.lang;
   speech.voice = voice;
-  speech.rate = 0.75;
+  speech.rate = 0.9;
   get("writing-status").textContent = "";
   speech.onerror = event => {
     if (!["canceled", "interrupted"].includes(event.error)) {
@@ -212,7 +240,9 @@ get("listen").onclick = () => {
     }
   };
   synth.speak(speech);
-};
+}
+get("listen").onclick = () => speakKannada(letters[selected][0]);
+get("listen-example").onclick = () => speakKannada(letters[selected][2]);
 get("done").onclick = () => {
   practiced.add(selected);
   try { localStorage.setItem(storageKey, JSON.stringify([...practiced])); } catch {}
